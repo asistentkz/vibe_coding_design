@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Макеты · &lt;название задачи&gt;</title>
+
+<!--
+  Заготовка макета. Поверхность html. Лежит в dizayn/<slug>/maket.html.
+
+  ПРАВИЛА — ПРОВЕРЯЮТСЯ НА ЭТАПЕ 8:
+
+  1. Внутри экранов (.k-ekran) — цвета, шрифты, размеры текста, отступы, скругления, тени
+     ТОЛЬКО переменными из файлов токенов каталога. Нужной переменной нет — заявка
+     в дизайн-систему (раздел 8 ТЗ), а не число здесь. Размеры элементов — высота, ширина,
+     ширина колонки — числом можно, если число есть в каталоге, ТЗ или логе.
+  2. Каждый блок экрана несёт data-ds="<ИмяКомпонента>" — имя ровно как в komponenty.md.
+     Готового компонента нет — data-samosbor="<номер строки лога>" и строка в 90-log-novogo.md.
+  3. Продукты — разными разделами (.k-produkt). Секция на экран (.k-sektsiya), окна и состояния —
+     в секции своего экрана.
+  4. На объёме «фича» ключевой экран — три варианта, «Вариант N · суть». Отклонённые до этапа 11
+     уезжают в раздел «Не выбрано», а не удаляются.
+  5. Переходы — у самого экрана (.k-perehody) и таблицей в конце. Копий экранов не делать.
+  6. На объёме «задача» блок, зависящий от ответа бизнеса, — data-zavisit="N" (номер вопроса).
+
+  Всё с префиксом k- — каркас страницы макета, а не макет: он нейтральный, токенами не красится
+  и проверкой не проверяется.
+
+  Пути к токенам ниже — для каталога по умолчанию dizayn/katalog/. Каталог в другом месте —
+  поправить оба пути.
+-->
+
+<link rel="stylesheet" href="../katalog/tokens.css">
+<link rel="stylesheet" href="../katalog/layout.css">
+
+<style>
+  /* ── каркас ─────────────────────────────────────────────────── */
+  body { margin: 0; background: #ECEEF1; font-family: system-ui, sans-serif; color: #1D2129; }
+  .k-lenta { max-width: 1600px; margin: 0 auto; padding: 24px 24px 96px; }
+  .k-lenta > h1 { font-size: 24px; margin: 0 0 4px; }
+  .k-pod { color: #5A6472; font-size: 14px; margin: 0 0 24px; }
+  .k-pult {
+    position: sticky; top: 0; z-index: 10; display: flex; gap: 20px; flex-wrap: wrap;
+    padding: 10px 0; background: #ECEEF1; font-size: 13px; border-bottom: 1px solid #D5D9DF;
+  }
+  .k-produkt { margin: 40px 0 0; }
+  .k-produkt > h2 {
+    font-size: 13px; text-transform: uppercase; letter-spacing: .12em; color: #5A6472;
+    margin: 0 0 8px; padding-bottom: 6px; border-bottom: 2px solid #C9CED6;
+  }
+  .k-sektsiya { margin: 28px 0 0; }
+  .k-sektsiya > h3 { font-size: 18px; margin: 0 0 12px; }
+  .k-ryad { display: flex; gap: 24px; align-items: flex-start; overflow-x: auto; padding-bottom: 12px; }
+  .k-kadr { flex: 0 0 auto; }
+  .k-podpis { font-size: 13px; color: #5A6472; margin: 8px 0 0; max-width: 390px; }
+  .k-perehody { font-size: 13px; color: #3A4250; margin: 6px 0 0; padding-left: 0; list-style: none; }
+  .k-perehody li::before { content: "→ "; color: #8A93A1; }
+  table.k-tablitsa { border-collapse: collapse; font-size: 14px; background: #fff; }
+  .k-tablitsa th, .k-tablitsa td { text-align: left; padding: 8px 14px; border-bottom: 1px solid #E3E6EB; }
+  .k-tablitsa th { color: #5A6472; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+
+  /* Рамки экранов: ширины целевых устройств. Высота растёт по содержимому. */
+  .k-ekran { overflow: hidden; box-shadow: 0 2px 14px rgba(19, 24, 32, .14); background: #fff; }
+  .k-ekran.k-mobile   { width: 390px;  min-height: 844px; border-radius: 28px; }
+  .k-ekran.k-planshet { width: 834px;  min-height: 1112px; border-radius: 18px; }
+  .k-ekran.k-web      { width: 1440px; min-height: 900px; border-radius: 10px; }
+  .k-ekran.k-uzkiy    { width: 320px;  min-height: 640px; border-radius: 10px; }
+
+  /* Имена компонентов прямо на макете — человек видит, из чего собрано. */
+  [data-ds] { position: relative; }
+  body.k-imena [data-ds]::after {
+    content: attr(data-ds); position: absolute; top: 0; right: 0; z-index: 5;
+    font: 10px/1 system-ui, sans-serif; padding: 2px 4px; background: #2F6FEB; color: #fff;
+    pointer-events: none;
+  }
+  body.k-samosbor [data-samosbor] { outline: 2px dashed #E5484D; outline-offset: -2px; }
+  [data-zavisit] { position: relative; }
+  body.k-zavisit [data-zavisit] { outline: 2px dotted #D9822B; outline-offset: -2px; }
+  body.k-zavisit [data-zavisit]::before {
+    content: "зависит от вопроса " attr(data-zavisit); position: absolute; left: 0; top: -16px;
+    font: 10px/1 system-ui, sans-serif; color: #D9822B; white-space: nowrap;
+  }
+  /* ── конец каркаса ──────────────────────────────────────────── */
+</style>
+</head>
+<body class="k-samosbor k-zavisit">
+<div class="k-lenta">
+
+  <div class="k-pult">
+    <label><input type="checkbox" onchange="document.body.classList.toggle('k-imena', this.checked)"> имена компонентов</label>
+    <label><input type="checkbox" checked onchange="document.body.classList.toggle('k-samosbor', this.checked)"> собранное руками</label>
+    <label><input type="checkbox" checked onchange="document.body.classList.toggle('k-zavisit', this.checked)"> зависит от вопросов</label>
+  </div>
+
+  <h1>Макеты · &lt;название задачи&gt;</h1>
+  <!-- Время правки: то же, что в строке 7 доски, ISO 8601 с поясом. Обновлять после каждой правки. -->
+  <p class="k-pod">По <code>20-dizayn-tz.md</code> · каталог &lt;система, версия&gt; · правка <span id="pravka">ГГГГ-ММ-ДДTЧЧ:ММ+ЧЧ:ММ</span></p>
+
+  <!-- ══ ПРОДУКТ ══════════════════════════════════════════════ -->
+  <section class="k-produkt" id="produkt-1">
+    <h2>&lt;Продукт 1&gt; · &lt;тип&gt;</h2>
+
+    <section class="k-sektsiya" id="ekran-1">
+      <h3>&lt;Экран 1 — как его называет пользователь&gt;</h3>
+      <div class="k-ryad">
+
+        <div class="k-kadr">
+          <div class="k-ekran k-mobile">
+            <!-- Только компоненты каталога и переменные токенов. Пример:
+            <header data-ds="AppBar" style="background: var(--color-surface); padding: var(--space-4);">…</header>
+            <div data-ds="ListItem">…</div>
+            <div data-samosbor="1">…</div>
+            -->
+          </div>
+          <p class="k-podpis">Основное состояние</p>
+          <ul class="k-perehody">
+            <li>нажать «&lt;кнопка&gt;» — <a href="#ekran-2">&lt;Экран 2&gt;</a></li>
+          </ul>
+        </div>
+
+        <div class="k-kadr"><div class="k-ekran k-mobile"></div><p class="k-podpis">Загрузка</p></div>
+        <div class="k-kadr"><div class="k-ekran k-mobile"></div><p class="k-podpis">Пусто</p></div>
+        <div class="k-kadr"><div class="k-ekran k-mobile"></div><p class="k-podpis">Ошибка</p></div>
+        <div class="k-kadr"><div class="k-ekran k-mobile"></div><p class="k-podpis">Длинный текст · второй язык</p></div>
+        <!-- Окна и шторки этого экрана — здесь же, рядом. -->
+
+      </div>
+    </section>
+
+    <!-- Только «фича»: ключевой экран в трёх вариантах. -->
+    <section class="k-sektsiya" id="ekran-klyuchevoy">
+      <h3>&lt;Ключевой экран&gt; · три варианта</h3>
+      <div class="k-ryad">
+        <div class="k-kadr"><div class="k-ekran k-mobile"></div><p class="k-podpis">Вариант 1 · &lt;суть одной фразой&gt;</p></div>
+        <div class="k-kadr"><div class="k-ekran k-mobile"></div><p class="k-podpis">Вариант 2 · &lt;суть&gt;</p></div>
+        <div class="k-kadr"><div class="k-ekran k-mobile"></div><p class="k-podpis">Вариант 3 · &lt;суть&gt;</p></div>
+      </div>
+    </section>
+  </section>
+
+  <!-- ══ ПЕРЕХОДЫ ═════════════════════════════════════════════ -->
+  <!--
+    Ссылки ведут на сами секции. Копий экранов здесь нет и быть не должно.
+    Таблица нужна ради одного: по ней видно, что между двумя экранами перехода НЕТ.
+  -->
+  <section class="k-produkt" id="perehody">
+    <h2>Переходы · роль: &lt;роль&gt;</h2>
+    <table class="k-tablitsa">
+      <tr><th>Откуда</th><th>Действие или условие</th><th>Куда</th></tr>
+      <tr><td>вход: &lt;уведомление, пункт меню&gt;</td><td></td><td><a href="#ekran-1">&lt;Экран 1&gt;</a></td></tr>
+      <tr><td><a href="#ekran-1">&lt;Экран 1&gt;</a></td><td>нажать «&lt;кнопка&gt;»</td><td><a href="#ekran-2">&lt;Экран 2&gt;</a></td></tr>
+    </table>
+  </section>
+
+  <!-- ══ НЕ ВЫБРАНО ═══════════════════════════════════════════ -->
+  <section class="k-produkt" id="ne-vybrano">
+    <h2>Не выбрано — до этапа 11</h2>
+    <div class="k-ryad"></div>
+  </section>
+
+</div>
+</body>
+</html>
