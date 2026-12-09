@@ -19,6 +19,10 @@
     и без подсказок шаблона. Без технических слов: пересказать простым языком.
   - Чек-лист — раздел 9 из 20-dizayn-tz.md. Собрано руками — из 90-log-novogo.md простыми
     словами: что и почему, без имён компонентов и чисел.
+  - Путь человека. С макетом — блок .k-cjm из maket.html целиком в блок «Путь человека»:
+    мини-экраны подставит скрипт внизу, снимки «уже есть» — картинками внутрь src.
+    Без макета (фича, этапы 3–4) — таблица раздела 3 бизнес-ТЗ.
+    figma — снимок страницы карты пути картинкой.
   - Макет. html: секции принятого вида из maket.html (без «Не выбрано»), а содержимое
     tokens.css и layout.css каталога — ВНУТРЬ <style id="tokeny">. Страница должна
     открываться одна, без папки проекта: её пересылают в мессенджере.
@@ -64,6 +68,28 @@
   .p-makety .k-uzkiy    { width: 320px;  min-height: 640px; border-radius: 10px; }
   .p-makety .k-podpis { font: 13px/1.4 system-ui, sans-serif; color: #5A6472; margin: 8px 0 0; max-width: 390px; }
   .p-makety .k-sektsiya > h3 { font: 600 18px/1.3 system-ui, sans-serif; color: #1D2129; margin: 24px 0 12px; }
+  .p-tablitsa { border-collapse: collapse; font-size: 14px; }
+  .p-tablitsa th, .p-tablitsa td { text-align: left; vertical-align: top; padding: 6px 10px; border-bottom: 1px solid #E3E6EB; }
+
+  /* Карта пути — те же классы, что в maket.html. */
+  .p-makety .k-cjm > h2 { font: 600 14px/1.3 system-ui, sans-serif; color: #5A6472; margin: 16px 0 8px; }
+  .p-makety .k-cjm-prokrutka { overflow-x: auto; padding-bottom: 12px; }
+  .p-makety .k-cjm-setka {
+    display: grid; grid-template-rows: repeat(7, auto); grid-auto-flow: column;
+    grid-template-columns: 120px; grid-auto-columns: 260px; width: max-content;
+    background: #fff; border: 1px solid #D5D9DF;
+  }
+  .p-makety .k-cjm-etap { display: contents; }
+  .p-makety .k-cjm-etap > div { padding: 8px 12px; font: 13px/1.4 system-ui, sans-serif; color: #1D2129; border: solid #E3E6EB; border-width: 0 0 1px 1px; }
+  .p-makety .k-cjm-etap > .k-cjm-nomer { font-weight: 600; font-size: 14px; background: #F6F7F9; }
+  .p-makety .k-cjm-metki > div { color: #5A6472; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; background: #F6F7F9; border-left: 0; }
+  .p-makety .k-cjm-kanal { font-style: italic; }
+  .p-makety .k-cjm-uzhe img { display: block; width: 236px; border-radius: 8px; margin: 0 0 6px; }
+  .p-makety .k-cjm-mini { display: block; position: relative; color: inherit; text-decoration: none; overflow: hidden; width: 236px; margin: 0 0 6px; border-radius: 8px; box-shadow: 0 1px 6px rgba(19,24,32,.18); }
+  .p-makety .k-cjm-mini > .k-ekran { transform-origin: 0 0; box-shadow: none; pointer-events: none; }
+  .p-makety .k-cjm-mini [data-zavisit] { outline: none; }
+  .p-makety .k-cjm-mini [data-zavisit]::before { display: none; }
+
   .p-makety [data-zavisit] { position: relative; outline: 2px dotted #D9822B; outline-offset: -2px; }
   .p-makety [data-zavisit]::before {
     content: "зависит от вопроса " attr(data-zavisit); position: absolute; left: 0; top: -16px;
@@ -90,9 +116,19 @@
   <h2 class="p-h2">Кто пользуется</h2>
   <div class="p-blok"><!-- раздел 2 --></div>
 
-  <h2 class="p-h2">Что человек увидит и сделает</h2>
-  <div class="p-blok"><!-- раздел 3 --></div>
+  <h2 class="p-h2">Путь человека</h2>
+  <p class="p-pod">Шаг за шагом: откуда человек приходит, что делает и чем всё кончается. Строка
+  «как проверить» — то, по чему потом будут проверять готовый продукт.</p>
+</div>
 
+<div class="p-makety">
+  <!-- С макетом: блок .k-cjm из maket.html целиком; мини-экраны подставит скрипт внизу,
+       нажатие на мини-экран ведёт к экрану в разделе «Как это будет выглядеть».
+       Без макета (фича, этапы 3–4): таблица раздела 3 бизнес-ТЗ —
+       <table class="p-tablitsa p-blok">…</table> -->
+</div>
+
+<div class="p-s">
   <h2 class="p-h2">Какие данные нужны</h2>
   <div class="p-blok"><!-- раздел 4 --></div>
 
@@ -221,6 +257,57 @@
       pokazat(tekst, zapasnoy(tekst));
     }
   }
+
+  /* Карта пути — тот же скрипт, что в maket.html. */
+  function sobratKartu() {
+    var shirina = 236, naideno = {}, oshibki = [];
+    document.querySelectorAll('.k-cjm-mini').forEach(function (m) { m.remove(); });
+    document.querySelectorAll('.k-cjm-setka > .k-cjm-etap').forEach(function (etap) {
+      if (etap.children.length !== 7) {
+        var imya = etap.firstElementChild ? etap.firstElementChild.textContent.trim() : '?';
+        oshibki.push('этап «' + imya + '»: строк ' + etap.children.length + ' вместо 7');
+      }
+    });
+    document.querySelectorAll('.k-cjm [data-ekran]').forEach(function (mesto) {
+      var id = mesto.getAttribute('data-ekran');
+      var tsel = document.getElementById(id);
+      var ekran = tsel && (tsel.classList.contains('k-ekran') ? tsel : tsel.querySelector('.k-ekran'));
+      if (!ekran) { oshibki.push('в карте ссылка на #' + id + ', такого экрана нет'); return; }
+      var sektsiya = tsel.closest('.k-sektsiya');
+      if (sektsiya && sektsiya.id) naideno[sektsiya.id] = true;
+      if (!ekran.offsetWidth) { oshibki.push('экран #' + id + ' скрыт, в карту не подставить'); return; }
+      var k = shirina / ekran.offsetWidth;
+      var kopiya = ekran.cloneNode(true);
+      kopiya.removeAttribute('id');
+      kopiya.querySelectorAll('[id], [name]').forEach(function (el) {
+        el.removeAttribute('id'); el.removeAttribute('name');
+      });
+      kopiya.setAttribute('inert', '');
+      kopiya.setAttribute('aria-hidden', 'true');
+      kopiya.style.transform = 'scale(' + k + ')';
+      var ssylka = document.createElement('a');
+      ssylka.className = 'k-cjm-mini';
+      ssylka.href = '#' + (sektsiya && sektsiya.id ? sektsiya.id : id);
+      /* Шрифт и цвет — как у оригинала, а не как у ячейки карты: иначе мини-экран выглядит иначе. */
+      var otkuda = getComputedStyle(ekran.parentNode);
+      ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'color'].forEach(function (s) {
+        ssylka.style[s] = otkuda[s];
+      });
+      ssylka.style.height = Math.round(ekran.offsetHeight * k) + 'px';
+      ssylka.appendChild(kopiya);
+      mesto.insertBefore(ssylka, mesto.firstChild);
+    });
+    document.querySelectorAll('.k-sektsiya[id]').forEach(function (s) {
+      if (!s.closest('#ne-vybrano') && !naideno[s.id]) oshibki.push('экран #' + s.id + ' не стоит ни на одном этапе');
+    });
+    var itog = document.getElementById('cjm-proverka');
+    if (itog) { itog.hidden = !oshibki.length; itog.textContent = oshibki.join(' · '); }
+  }
+  /* Второй проход — после загрузки шрифтов каталога: с ними меняется высота экрана. */
+  window.addEventListener('load', function () {
+    sobratKartu();
+    if (document.fonts) document.fonts.ready.then(sobratKartu);
+  });
 
   function zapasnoy(tekst) {
     var t = document.createElement('textarea');
